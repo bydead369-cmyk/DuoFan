@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duolingo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    body {
+      background: #ffffff;
+      color: #3c3c3c;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Верхняя панель ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.5rem;
+      border-bottom: 2px solid #e5e5e5;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .logo {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #58cc02;
+      letter-spacing: -1px;
+      user-select: none;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #4b4b4b;
+    }
+
+    .topbar-stat .icon {
+      font-size: 1.3rem;
+    }
+
+    .hearts {
+      color: #ff4b4b;
+    }
+
+    .streak {
+      color: #ff9600;
+    }
+
+    .xp {
+      color: #ffc800;
+    }
+
+    .topbar-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #1cb0f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      border: 3px solid #1899d6;
+      cursor: pointer;
+    }
+
+    /* ---------- Основной контент ---------- */
+    .main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    /* ---------- Экран выбора урока (дерево) ---------- */
+    .tree-screen {
+      display: block;
+    }
+
+    .tree-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .tree-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #3c3c3c;
+    }
+
+    .tree-header p {
+      color: #777;
+      font-size: 1.05rem;
+      margin-top: 0.3rem;
+    }
+
+    .unit-banner {
+      background: #58cc02;
+      color: #fff;
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 5px 0 #46a302;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .unit-banner h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .unit-banner span {
+      font-size: 0.95rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1rem 0;
+    }
+
+    .lesson-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      position: relative;
+    }
+
+    .node-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      transition: all 0.1s;
+      position: relative;
+      background: #58cc02;
+      box-shadow: 0 7px 0 #46a302;
+    }
+
+    .node-btn:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #46a302;
+    }
+
+    .node-btn.completed {
+      background: #ffc800;
+      box-shadow: 0 7px 0 #d9a500;
+      color: #fff;
+    }
+
+    .node-btn.locked {
+      background: #e5e5e5;
+      box-shadow: 0 7px 0 #c7c7c7;
+      color: #a5a5a5;
+      cursor: not-allowed;
+    }
+
+    .node-btn.current {
+      background: #58cc02;
+      box-shadow: 0 7px 0 #46a302;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .node-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .connector {
+      width: 6px;
+      height: 18px;
+      background: #e5e5e5;
+      border-radius: 4px;
+    }
+
+    .connector.filled {
+      background: #58cc02;
+    }
+
+    /* ---------- Экран урока ---------- */
+    .lesson-screen {
+      display: none;
+    }
+
+    .lesson-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #afafaf;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+    }
+
+    .close-btn:hover {
+      background: #f0f0f0;
+      color: #777;
+    }
+
+    .lesson-progress-bar {
+      flex: 1;
+      height: 16px;
+      background: #e5e5e5;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .lesson-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #58cc02;
+      border-radius: 100px;
+      transition: width 0.4s ease;
+    }
+
+    .lesson-body {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .prompt {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #3c3c3c;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .word-big {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #1cb0f6;
+      text-align: center;
+      margin-bottom: 1.8rem;
+      letter-spacing: -0.5px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .choice {
+      background: #fff;
+      border: 3px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 1rem 0.8rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #3c3c3c;
+      cursor: pointer;
+      transition: all 0.1s;
+      box-shadow: 0 4px 0 #e5e5e5;
+      text-align: center;
+    }
+
+    .choice:hover:not(:disabled) {
+      background: #f7f7f7;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #e5e5e5;
+    }
+
+    .choice:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #e5e5e5;
+    }
+
+    .choice.correct {
+      background: #d7f5b1;
+      border-color: #58cc02;
+      color: #2e7d32;
+      box-shadow: 0 4px 0 #46a302;
+    }
+
+    .choice.wrong {
+      background: #ffd9d9;
+      border-color: #ff4b4b;
+      color: #c62828;
+      box-shadow: 0 4px 0 #d32f2f;
+    }
+
+    .choice:disabled {
+      cursor: not-allowed;
+    }
+
+    .lesson-footer {
+      border-top: 2px solid #e5e5e5;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .feedback {
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feedback.correct {
+      color: #2e7d32;
+      background: #d7f5b1;
+    }
+
+    .feedback.wrong {
+      color: #c62828;
+      background: #ffd9d9;
+    }
+
+    .btn-primary {
+      background: #58cc02;
+      border: none;
+      border-radius: 16px;
+      padding: 1rem 2.5rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #46a302;
+      transition: all 0.1s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #61e00c;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #46a302;
+    }
+
+    .btn-primary:disabled {
+      background: #e5e5e5;
+      color: #afafaf;
+      box-shadow: 0 5px 0 #c7c7c7;
+      cursor: not-allowed;
+    }
+
+    /* ---------- Экран результата урока ---------- */
+    .result-screen {
+      display: none;
+      text-align: center;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .result-screen .trophy {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-screen h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #58cc02;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-screen p {
+      color: #777;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .result-stat {
+      background: #fff;
+      border: 3px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 1rem 0.5rem;
+      box-shadow: 0 4px 0 #e5e5e5;
+    }
+
+    .result-stat .val {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #3c3c3c;
+    }
+
+    .result-stat .lbl {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #777;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    /* ---------- Модалка профиля ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 2rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #afafaf;
+    }
+
+    .profile-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #1cb0f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #fff;
+      margin: 0 auto 1rem;
+      border: 4px solid #1899d6;
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #3c3c3c;
+      margin-bottom: 0.3rem;
+    }
+
+    .modal .username {
+      color: #777;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-stat {
+      background: #f7f7f7;
+      border-radius: 16px;
+      padding: 0.8rem 0.3rem;
+    }
+
+    .profile-stat .val {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #3c3c3c;
+    }
+
+    .profile-stat .lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #777;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    /* ---------- Адаптив ---------- */
+    @media (max-width: 600px) {
+      .choices { grid-template-columns: 1fr; }
+      .topbar-stats { gap: 0.7rem; font-size: 0.95rem; }
+      .prompt { font-size: 1.3rem; }
+      .word-big { font-size: 2rem; }
+      .logo { font-size: 1.5rem; }
+      .result-stats { grid-template-columns: 1fr; }
+      .profile-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхняя панель -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">duolingo</div>
+    </div>
+    <div class="topbar-stats">
+      <div class="topbar-stat streak"><span class="icon">🔥</span><span id="streakCount">7</span></div>
+      <div class="topbar-stat xp"><span class="icon">⭐</span><span id="xpCount">0</span> XP</div>
+      <div class="topbar-stat hearts"><span class="icon">❤️</span><span id="heartsCount">5</span></div>
+      <div class="topbar-avatar" id="avatarBtn" title="Профиль">🦉</div>
+    </div>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="main">
+    <div class="container">
+
+      <!-- Экран дерева уроков -->
+      <div class="tree-screen" id="treeScreen">
+        <div class="tree-header">
+          <h1>Английский</h1>
+          <p>Учись играючи — 8 коротких уроков</p>
+        </div>
+
+        <div class="unit-banner">
+          <h2>📘 Блок 1: Основы</h2>
+          <span id="unitProgress">0 / 8 уроков</span>
+        </div>
+
+        <div class="tree" id="tree"></div>
+      </div>
+
+      <!-- Экран урока -->
+      <div class="lesson-screen" id="lessonScreen">
+        <div class="lesson-top">
+          <button class="close-btn" id="closeLessonBtn" title="Выйти">✕</button>
+          <div class="lesson-progress-bar">
+            <div class="lesson-progress-fill" id="lessonProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="lesson-body">
+          <div class="prompt" id="promptText">Выбери правильный перевод</div>
+          <div class="word-big" id="wordBig">apple</div>
+          <div class="choices" id="choicesContainer"></div>
+        </div>
+
+        <div class="lesson-footer">
+          <div class="feedback" id="feedback"></div>
+          <button class="btn-primary" id="checkBtn" disabled>Проверить</button>
+        </div>
+      </div>
+
+      <!-- Экран результата -->
+      <div class="result-screen" id="resultScreen">
+        <div class="trophy">🏆</div>
+        <h2>Урок пройден!</h2>
+        <p>Отличная работа, продолжай в том же духе</p>
+        <div class="result-stats">
+          <div class="result-stat">
+            <div class="val" id="resXp">+10</div>
+            <div class="lbl">XP</div>
+          </div>
+          <div class="result-stat">
+            <div class="val" id="resCorrect">0</div>
+            <div class="lbl">Правильно</div>
+          </div>
+          <div class="result-stat">
+            <div class="val" id="resAccuracy">0%</div>
+            <div class="lbl">Точность</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="continueBtn">Продолжить</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Модалка профиля -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal">
+      <button class="modal-close" id="closeModalBtn">✕</button>
+      <div class="profile-avatar">🦉</div>
+      <h2>Дуо</h2>
+      <div class="username">@duolingo_fan</div>
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="val" id="profStreak">7</div>
+          <div class="lbl">Серия</div>
+        </div>
+        <div class="profile-stat">
+          <div class="val" id="profXp">0</div>
+          <div class="lbl">Всего XP</div>
+        </div>
+        <div class="profile-stat">
+          <div class="val" id="profLessons">0</div>
+          <div class="lbl">Уроков</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- Данные уроков ----------
+      const lessons = [
+        {
+          title: 'Приветствия',
+          icon: '👋',
+          questions: [
+            { word: 'hello', correct: 'привет', options: ['привет', 'пока', 'спасибо', 'пожалуйста'] },
+            { word: 'goodbye', correct: 'пока', options: ['привет', 'пока', 'да', 'нет'] },
+            { word: 'yes', correct: 'да', options: ['да', 'нет', 'может', 'конечно'] },
+            { word: 'no', correct: 'нет', options: ['да', 'нет', 'хорошо', 'плохо'] }
+          ]
+        },
+        {
+          title: 'Еда',
+          icon: '🍎',
+          questions: [
+            { word: 'apple', correct: 'яблоко', options: ['яблоко', 'груша', 'банан', 'апельсин'] },
+            { word: 'bread', correct: 'хлеб', options: ['хлеб', 'сыр', 'молоко', 'мясо'] },
+            { word: 'water', correct: 'вода', options: ['вода', 'сок', 'чай', 'кофе'] },
+            { word: 'milk', correct: 'молоко', options: ['молоко', 'вода', 'сок', 'вино'] }
+          ]
+        },
+        {
+          title: 'Животные',
+          icon: '🐱',
+          questions: [
+            { word: 'cat', correct: 'кот', options: ['кот', 'собака', 'птица', 'рыба'] },
+            { word: 'dog', correct: 'собака', options: ['собака', 'кот', 'лошадь', 'корова'] },
+            { word: 'bird', correct: 'птица', options: ['птица', 'рыба', 'кот', 'мышь'] },
+            { word: 'fish', correct: 'рыба', options: ['рыба', 'птица', 'собака', 'кот'] }
+          ]
+        },
+        {
+          title: 'Дом',
+          icon: '🏠',
+          questions: [
+            { word: 'house', correct: 'дом', options: ['дом', 'машина', 'дерево', 'дорога'] },
+            { word: 'door', correct: 'дверь', options: ['дверь', 'окно', 'стена', 'пол'] },
+            { word: 'window', correct: 'окно', options: ['окно', 'дверь', 'стол', 'стул'] },
+            { word: 'table', correct: 'стол', options: ['стол', 'стул', 'кровать', 'шкаф'] }
+          ]
+        },
+        {
+          title: 'Цвета',
+          icon: '🎨',
+          questions: [
+            { word: 'red', correct: 'красный', options: ['красный', 'синий', 'зелёный', 'жёлтый'] },
+            { word: 'blue', correct: 'синий', options: ['синий', 'красный', 'белый', 'чёрный'] },
+            { word: 'green', correct: 'зелёный', options: ['зелёный', 'жёлтый', 'синий', 'красный'] },
+            { word: 'yellow', correct: 'жёлтый', options: ['жёлтый', 'зелёный', 'красный', 'синий'] }
+          ]
+        },
+        {
+          title: 'Числа',
+          icon: '🔢',
+          questions: [
+            { word: 'one', correct: 'один', options: ['один', 'два', 'три', 'четыре'] },
+            { word: 'two', correct: 'два', options: ['два', 'один', 'три', 'пять'] },
+            { word: 'three', correct: 'три', options: ['три', 'два', 'четыре', 'шесть'] },
+            { word: 'four', correct: 'четыре', options: ['четыре', 'три', 'пять', 'семь'] }
+          ]
+        },
+        {
+          title: 'Семья',
+          icon: '👨‍👩‍👧',
+          questions: [
+            { word: 'mother', correct: 'мама', options: ['мама', 'папа', 'брат', 'сестра'] },
+            { word: 'father', correct: 'папа', options: ['папа', 'мама', 'дедушка', 'бабушка'] },
+            { word: 'brother', correct: 'брат', options: ['брат', 'сестра', 'сын', 'дочь'] },
+            { word: 'sister', correct: 'сестра', options: ['сестра', 'брат', 'мама', 'папа'] }
+          ]
+        },
+        {
+          title: 'Глаголы',
+          icon: '🏃',
+          questions: [
+            { word: 'eat', correct: 'есть', options: ['есть', 'пить', 'спать', 'идти'] },
+            { word: 'drink', correct: 'пить', options: ['пить', 'есть', 'читать', 'писать'] },
+            { word: 'sleep', correct: 'спать', options: ['спать', 'есть', 'пить', 'бежать'] },
+            { word: 'read', correct: 'читать', options: ['читать', 'писать', 'говорить', 'слушать'] }
+          ]
+        }
+      ];
+
+      // ---------- Состояние ----------
+      let state = {
+        xp: 0,
+        hearts: 5,
+        streak: 7,
+        completedLessons: [],     // массив индексов пройденных уроков
+        currentLessonIndex: null,
+        currentQuestionIndex: 0,
+        lessonCorrect: 0,
+        lessonWrong: 0,
+        selectedChoice: null,
+        checked: false
+      };
+
+      // Загружаем прогресс из localStorage, если есть
+      function loadProgress() {
+        try {
+          const saved = localStorage.getItem('duolingo_progress');
+          if (saved) {
+            const data = JSON.parse(saved);
+            state.xp = data.xp || 0;
+            state.streak = data.streak || 7;
+            state.hearts = data.hearts || 5;
+            state.completedLessons = data.completedLessons || [];
+          }
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem('duolingo_progress', JSON.stringify({
+            xp: state.xp,
+            streak: state.streak,
+            hearts: state.hearts,
+            completedLessons: state.completedLessons
+          }));
+        } catch (e) {}
+      }
+
+      // ---------- DOM ----------
+      const tree = document.getElementById('tree');
+      const unitProgressEl = document.getElementById('unitProgress');
+      const treeScreen = document.getElementById('treeScreen');
+      const lessonScreen = document.getElementById('lessonScreen');
+      const resultScreen = document.getElementById('resultScreen');
+
+      const promptText = document.getElementById('promptText');
+      const wordBig = document.getElementById('wordBig');
+      const choicesContainer = document.getElementById('choicesContainer');
+      const feedbackEl = document.getElementById('feedback');
+      const checkBtn = document.getElementById('checkBtn');
+      const lessonProgressFill = document.getElementById('lessonProgressFill');
+
+      const xpCountEl = document.getElementById('xpCount');
+      const heartsCountEl = document.getElementById('heartsCount');
+      const streakCountEl = document.getElementById('streakCount');
+
+      const resXp = document.getElementById('resXp');
+      const resCorrect = document.getElementById('resCorrect');
+      const resAccuracy = document.getElementById('resAccuracy');
+
+      const profileModal = document.getElementById('profileModal');
+      const avatarBtn = document.getElementById('avatarBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const profStreak = document.getElementById('profStreak');
+      const profXp = document.getElementById('profXp');
+      const profLessons = document.getElementById('profLessons');
+
+      // ---------- Обновление верхней панели ----------
+      function updateTopbar() {
+        xpCountEl.textContent = state.xp;
+        heartsCountEl.textContent = state.hearts;
+        streakCountEl.textContent = state.streak;
+      }
+
+      function updateUnitProgress() {
+        unitProgressEl.textContent = `${state.completedLessons.length} / ${lessons.length} уроков`;
+      }
+
+      // ---------- Построение дерева уроков ----------
+      function renderTree() {
+        tree.innerHTML = '';
+        lessons.forEach((lesson, i) => {
+          const isCompleted = state.completedLessons.includes(i);
+          const isUnlocked = i === 0 || state.completedLessons.includes(i - 1);
+          const isCurrent = !isCompleted && isUnlocked;
+
+          const nodeWrap = document.createElement('div');
+          nodeWrap.className = 'lesson-node';
+
+          const btn = document.createElement('button');
+          btn.className = 'node-btn';
+          if (isCompleted) btn.classList.add('completed');
+          else if (!isUnlocked) btn.classList.add('locked');
+          else btn.classList.add('current');
+
+          if (isCompleted) btn.textContent = '✓';
+          else if (!isUnlocked) btn.textContent = '🔒';
+          else btn.textContent = lesson.icon;
+
+          if (isUnlocked) {
+            btn.addEventListener('click', () => startLesson(i));
+          }
+
+          const label = document.createElement('div');
+          label.className = 'node-label';
+          label.textContent = lesson.title;
+
+          nodeWrap.appendChild(btn);
+          nodeWrap.appendChild(label);
+          tree.appendChild(nodeWrap);
+
+          // Соединитель
+          if (i < lessons.length - 1) {
+            const conn = document.createElement('div');
+            conn.className = 'connector' + (isCompleted ? ' filled' : '');
+            tree.appendChild(conn);
+          }
+        });
+
+        updateUnitProgress();
+      }
+
+      // ---------- Запуск урока ----------
+      function startLesson(index) {
+        state.currentLessonIndex = index;
+        state.currentQuestionIndex = 0;
+        state.lessonCorrect = 0;
+        state.lessonWrong = 0;
+        state.selectedChoice = null;
+        state.checked = false;
+
+        treeScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        lessonScreen.style.display = 'block';
+
+        loadQuestion();
+      }
+
+      // ---------- Загрузка вопроса ----------
+      function loadQuestion() {
+        const lesson = lessons[state.currentLessonIndex];
+        const q = lesson.questions[state.currentQuestionIndex];
+
+        promptText.textContent = 'Выбери правильный перевод';
+        wordBig.textContent = q.word;
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'feedback';
+        checkBtn.textContent = 'Проверить';
+        checkBtn.disabled = true;
+        state.selectedChoice = null;
+        state.checked = false;
+
+        // Перемешиваем варианты
+        const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+
+        choicesContainer.innerHTML = '';
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'choice';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => selectChoice(btn, opt));
+          choicesContainer.appendChild(btn);
+        });
+
+        // Прогресс урока
+        const progress = (state.currentQuestionIndex / lesson.questions.length) * 100;
+        lessonProgressFill.style.width = progress + '%';
+      }
+
+      // ---------- Выбор варианта ----------
+      function selectChoice(btn, opt) {
+        if (state.checked) return;
+        state.selectedChoice = opt;
+
+        // Снимаем выделение с других
+        document.querySelectorAll('.choice').forEach(b => {
+          b.style.borderColor = '#e5e5e5';
+          b.style.background = '#fff';
+          b.style.boxShadow = '0 4px 0 #e5e5e5';
+        });
+
+        btn.style.borderColor = '#1cb0f6';
+        btn.style.background = '#e6f7ff';
+        btn.style.boxShadow = '0 4px 0 #1cb0f6';
+
+        checkBtn.disabled = false;
+      }
+
+      // ---------- Проверка ответа ----------
+      function checkAnswer() {
+        if (state.checked) return;
+        if (!state.selectedChoice) return;
+
+        state.checked = true;
+        const lesson = lessons[state.currentLessonIndex];
+        const q = lesson.questions[state.currentQuestionIndex];
+
+        const allChoices = document.querySelectorAll('.choice');
+        allChoices.forEach(btn => {
+          btn.disabled = true;
+          if (btn.textContent === q.correct) {
+            btn.classList.add('correct');
+            btn.style.borderColor = '#58cc02';
+            btn.style.background = '#d7f5b1';
+            btn.style.boxShadow = '0 4px 0 #46a302';
+          }
+          if (btn.textContent === state.selectedChoice && state.selectedChoice !== q.correct) {
+            btn.classList.add('wrong');
+            btn.style.borderColor = '#ff4b4b';
+            btn.style.background = '#ffd9d9';
+            btn.style.boxShadow = '0 4px 0 #d32f2f';
+          }
+        });
+
+        if (state.selectedChoice === q.correct) {
+          state.lessonCorrect++;
+          feedbackEl.textContent = '✅ Отлично!';
+          feedbackEl.className = 'feedback correct';
+        } else {
+          state.lessonWrong++;
+          state.hearts = Math.max(0, state.hearts - 1);
+          updateTopbar();
+          feedbackEl.textContent = `❌ Правильно: ${q.correct}`;
+          feedbackEl.className = 'feedback wrong';
+        }
+
+        checkBtn.textContent = 'Далее →';
+        checkBtn.disabled = false;
+        saveProgress();
+      }
+
+      // ---------- Переход к следующему вопросу ----------
+      function nextQuestion() {
+        const lesson = lessons[state.currentLessonIndex];
+        if (state.currentQuestionIndex < lesson.questions.length - 1) {
+          state.currentQuestionIndex++;
+          loadQuestion();
+        } else {
+          // Урок завершён
+          finishLesson();
+        }
+      }
+
+      // ---------- Завершение урока ----------
+      function finishLesson() {
+        const lesson = lessons[state.currentLessonIndex];
+        const total = lesson.questions.length;
+        const accuracy = Math.round((state.lessonCorrect / total) * 100);
+
+        const gainedXp = 10 + (accuracy === 100 ? 5 : 0);
+        state.xp += gainedXp;
+        state.streak += 1;
+        if (!state.completedLessons.includes(state.currentLessonIndex)) {
+          state.completedLessons.push(state.currentLessonIndex);
+        }
+        saveProgress();
+
+        // Показываем результат
+        lessonScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+
+        resXp.textContent = '+' + gainedXp;
+        resCorrect.textContent = state.lessonCorrect;
+        resAccuracy.textContent = accuracy + '%';
+
+        updateTopbar();
+      }
+
+      // ---------- Кнопка "Продолжить" после урока ----------
+      function continueAfterLesson() {
+        resultScreen.style.display = 'none';
+        treeScreen.style.display = 'block';
+        renderTree();
+        updateTopbar();
+      }
+
+      // ---------- Кнопка "Проверить / Далее" ----------
+      checkBtn.addEventListener('click', () => {
+        if (state.checked) {
+          nextQuestion();
+        } else {
+          checkAnswer();
+        }
+      });
+
+      // ---------- Закрытие урока ----------
+      document.getElementById('closeLessonBtn').addEventListener('click', () => {
+        lessonScreen.style.display = 'none';
+        treeScreen.style.display = 'block';
+        renderTree();
+        updateTopbar();
+      });
+
+      // ---------- Профиль ----------
+      avatarBtn.addEventListener('click', () => {
+        profStreak.textContent = state.streak;
+        profXp.textContent = state.xp;
+        profLessons.textContent = state.completedLessons.length;
+        profileModal.classList.add('open');
+      });
+
+      closeModalBtn.addEventListener('click', () => {
+        profileModal.classList.remove('open');
+      });
+
+      profileModal.addEventListener('click', (e) => {
+        if (e.target === profileModal) profileModal.classList.remove('open');
+      });
+
+      // ---------- Кнопка "Продолжить" ----------
+      document.getElementById('continueBtn').addEventListener('click', continueAfterLesson);
+
+      // ---------- Инициализация ----------
+      loadProgress();
+      renderTree();
+      updateTopbar();
+    })();
+  </script>
+</body>
+</html>
